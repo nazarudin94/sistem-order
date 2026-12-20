@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ExternalLink, LogOut, ShieldCheck } from 'lucide-react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { ExternalLink, FileText, LogOut, Package, ShieldCheck } from 'lucide-react'
 import { APP_CONFIG } from '../../config/env'
 import { useAuth } from '../../context/useAuth'
 
@@ -17,9 +17,16 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     navigate('/admin/login', { replace: true })
   }
 
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+      isActive
+        ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-inset ring-emerald-400/30'
+        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+    }`
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-100 text-slate-900">
-      <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-slate-900 text-white">
+      <header className="no-print sticky top-0 z-30 border-b border-slate-800 bg-slate-900 text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400 ring-1 ring-inset ring-emerald-400/30">
@@ -27,7 +34,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             </span>
             <div className="min-w-0 leading-tight">
               <p className="truncate text-sm font-bold sm:text-base">
-                Panel Admin Invoice
+                Panel Admin
               </p>
               <p className="truncate text-[11px] text-slate-400">
                 {APP_CONFIG.brandName} • {session?.user.email}
@@ -52,6 +59,20 @@ export function AdminLayout({ children }: AdminLayoutProps) {
               <span>Keluar</span>
             </button>
           </div>
+        </div>
+
+        {/* Navigasi tab admin */}
+        <div className="border-t border-slate-800/80 bg-slate-900/95">
+          <nav className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2 sm:px-6">
+            <NavLink to="/admin/invoices" className={navLinkClass}>
+              <FileText className="h-3.5 w-3.5" />
+              Invoice & Pesanan
+            </NavLink>
+            <NavLink to="/admin/products" className={navLinkClass}>
+              <Package className="h-3.5 w-3.5" />
+              Produk Jersey
+            </NavLink>
+          </nav>
         </div>
       </header>
 

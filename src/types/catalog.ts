@@ -27,3 +27,24 @@ export interface ProductVariant {
 export interface ProductWithVariants extends Product {
   variants: ProductVariant[]
 }
+
+export interface ProductVariantInput {
+  id?: string
+  size: JerseySize
+  sku?: string
+  price_adjustment: number
+  is_available: boolean
+}
+
+export interface SaveProductInput {
+  sku: string
+  name: string
+  category: string
+  description: string
+  material: string
+  base_price: number
+  is_active: boolean
+  accent_color: string
+  badge?: string
+  variants: ProductVariantInput[]
+}

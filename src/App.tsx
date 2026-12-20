@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './components/auth/ProtectedRoute'
 import { AdminInvoicesPage } from './pages/AdminInvoicesPage'
 import { AdminLoginPage } from './pages/AdminLoginPage'
+import { AdminProductsPage } from './pages/AdminProductsPage'
 import { OrderPage } from './pages/OrderPage'
 
 export function App() {
@@ -15,6 +16,7 @@ export function App() {
       <Route path="/admin/login" element={<AdminLoginPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/admin/invoices" element={<AdminInvoicesPage />} />
+        <Route path="/admin/products" element={<AdminProductsPage />} />
       </Route>
 
       {/* Fallback rute tidak dikenal */}

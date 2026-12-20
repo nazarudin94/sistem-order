@@ -1,4 +1,5 @@
 export const STORAGE_KEYS = {
+  products: 'garudakit_products_v1',
   orders: 'garudakit_orders_v1',
   invoices: 'garudakit_invoices_v1',
   adminSession: 'garudakit_admin_session_v1',
