@@ -1,2 +1,3 @@
-# Cloudflare Pages SPA fallback routing
-/* /index.html 200
+# Cloudflare Pages otomatis melakukan SPA fallback ke index.html
+# selama tidak ada file 404.html, sehingga aturan `/* /index.html 200`
+# tidak diperlukan (dan akan memicu warning infinite loop di Wrangler).
