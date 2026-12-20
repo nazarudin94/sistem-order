@@ -4,7 +4,12 @@
  * Semua akses database harus melewati backend API (mis. Cloudflare Pages Functions / Workers).
  */
 export const APP_CONFIG = {
-  apiBaseUrl: import.meta.env.VITE_API_BASE_URL?.trim() || '',
+  /**
+   * Di build production (`npm run build`), default selalu ke `/api` agar tidak pernah
+   * diam-diam jatuh ke localStorage/mock saat VITE_API_BASE_URL lupa disetel di Cloudflare Pages.
+   */
+  apiBaseUrl:
+    import.meta.env.VITE_API_BASE_URL?.trim() || (import.meta.env.PROD ? '/api' : ''),
   brandName: 'GarudaKit Apparel',
   brandTagline: 'Custom Jersey Printing & Teamwear',
   brandAddress: 'Jl. Gelora Olahraga No. 18, Bandung, Jawa Barat',
