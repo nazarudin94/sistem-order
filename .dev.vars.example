@@ -1,0 +1,7 @@
+# Salin file ini menjadi .dev.vars untuk pengujian lokal dengan Wrangler Pages Dev.
+# PENTING: Jangan commit .dev.vars ke Git! Di produksi, isi lewat Cloudflare Pages -> Settings -> Variables and Secrets.
+
+DATABASE_URL="postgresql://USER:PASSWORD@HOST-POOLER.neon.tech/neondb?sslmode=require"
+ADMIN_EMAIL="admin@garudakit.id"
+ADMIN_PASSWORD="ganti_dengan_password_kuat"
+ADMIN_TOKEN_SECRET="ganti_dengan_random_string_panjang_min_32_karakter"
