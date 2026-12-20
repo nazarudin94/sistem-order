@@ -1,6 +1,41 @@
-import type { ProductWithVariants } from '../types/catalog'
+import type { Category, ProductWithVariants } from '../types/catalog'
 import type { Order } from '../types/order'
 import type { Invoice } from '../types/invoice'
+
+export const SEED_CATEGORIES: Category[] = [
+  {
+    id: 'cat_futsal_sepakbola',
+    name: 'Futsal & Sepak Bola',
+    slug: 'futsal-sepak-bola',
+    description: 'Jersey tim futsal dan sepak bola bahan dry-fit ringan.',
+    is_active: true,
+    created_at: '2026-12-01T08:00:00.000Z',
+  },
+  {
+    id: 'cat_sepakbola',
+    name: 'Sepak Bola',
+    slug: 'sepak-bola',
+    description: 'Jersey sepak bola klasik dan modern untuk kompetisi.',
+    is_active: true,
+    created_at: '2026-12-01T08:00:00.000Z',
+  },
+  {
+    id: 'cat_basket',
+    name: 'Basket',
+    slug: 'basket',
+    description: 'Singlet dan setelan jersey basket breathable.',
+    is_active: true,
+    created_at: '2026-12-01T08:00:00.000Z',
+  },
+  {
+    id: 'cat_lari_komunitas',
+    name: 'Lari & Komunitas',
+    slug: 'lari-komunitas',
+    description: 'Jersey lari ultralite untuk fun run dan komunitas.',
+    is_active: true,
+    created_at: '2026-12-01T08:00:00.000Z',
+  },
+]
 
 export const SEED_PRODUCTS: ProductWithVariants[] = [
   {
@@ -227,6 +262,7 @@ export const SEED_INVOICES: Invoice[] = [
     discount_amount: 25000,
     shipping_cost: 22000,
     grand_total: 572000,
+    dp_amount: 0,
     status: 'ISSUED',
     issue_date: '2026-12-19',
     due_date: '2026-12-26',

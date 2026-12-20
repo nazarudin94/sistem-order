@@ -9,13 +9,14 @@ import {
   type PagesContext,
 } from './_lib/env'
 
-const ALLOWED_INVOICE_STATUSES = new Set(['DRAFT', 'ISSUED', 'PAID', 'VOID'])
+const ALLOWED_INVOICE_STATUSES = new Set(['DRAFT', 'ISSUED', 'PARTIAL', 'PAID', 'VOID'])
 
 interface SaveInvoiceBody {
   order_id?: string
   due_date?: string
   discount_amount?: number
   shipping_cost?: number
+  dp_amount?: number
   status?: string
   payment_notes?: string
 }
@@ -31,8 +32,8 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
       SELECT id, invoice_number, order_id, order_code, customer_name,
              customer_phone, shipping_address, order_notes, items_snapshot,
              total_qty, subtotal, discount_amount, shipping_cost, grand_total,
-             status, issue_date::text AS issue_date, due_date::text AS due_date,
-             payment_notes, created_at, updated_at
+             dp_amount, status, issue_date::text AS issue_date,
+             due_date::text AS due_date, payment_notes, created_at, updated_at
       FROM invoices
       ORDER BY created_at DESC
     `) as Array<Record<string, unknown>>
@@ -67,6 +68,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
   const status = body.status ?? 'ISSUED'
   const discountAmount = Math.max(0, Math.round(Number(body.discount_amount) || 0))
   const shippingCost = Math.max(0, Math.round(Number(body.shipping_cost) || 0))
+  const rawDpAmount = Math.max(0, Math.round(Number(body.dp_amount) || 0))
   const paymentNotes = body.payment_notes?.trim() || null
 
   if (!orderId || !dueDate) {
@@ -99,6 +101,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
       const current = existingInvoiceRows[0]
       const currentSubtotal = Number(current.subtotal)
       const grandTotal = Math.max(0, currentSubtotal - discountAmount + shippingCost)
+      const dpAmount = Math.min(grandTotal, rawDpAmount)
 
       const updatedRows = (await sql`
         UPDATE invoices
@@ -107,6 +110,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
           discount_amount = ${discountAmount},
           shipping_cost = ${shippingCost},
           grand_total = ${grandTotal},
+          dp_amount = ${dpAmount},
           status = ${status},
           payment_notes = ${paymentNotes},
           updated_at = NOW()
@@ -114,8 +118,8 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
         RETURNING id, invoice_number, order_id, order_code, customer_name,
                   customer_phone, shipping_address, order_notes, items_snapshot,
                   total_qty, subtotal, discount_amount, shipping_cost, grand_total,
-                  status, issue_date::text AS issue_date, due_date::text AS due_date,
-                  payment_notes, created_at, updated_at
+                  dp_amount, status, issue_date::text AS issue_date,
+                  due_date::text AS due_date, payment_notes, created_at, updated_at
       `) as Array<Record<string, unknown>>
       invoiceRecord = updatedRows[0]
     } else {
@@ -141,6 +145,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
 
       const subtotal = Number(order.subtotal)
       const grandTotal = Math.max(0, subtotal - discountAmount + shippingCost)
+      const dpAmount = Math.min(grandTotal, rawDpAmount)
       const snapshotJson = JSON.stringify(
         items.map((i) => ({
           id: i.id,
@@ -160,21 +165,21 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
           id, invoice_number, order_id, order_code, customer_name,
           customer_phone, shipping_address, order_notes, items_snapshot,
           total_qty, subtotal, discount_amount, shipping_cost, grand_total,
-          status, issue_date, due_date, payment_notes
+          dp_amount, status, issue_date, due_date, payment_notes
         )
         VALUES (
           ${invoiceId}, ${invoiceNumber}, ${orderId}, ${String(order.order_code)},
           ${String(order.customer_name)}, ${String(order.customer_phone)},
           ${String(order.shipping_address)}, ${order.notes ? String(order.notes) : null},
           ${snapshotJson}::jsonb, ${Number(order.total_qty)}, ${subtotal},
-          ${discountAmount}, ${shippingCost}, ${grandTotal}, ${status},
+          ${discountAmount}, ${shippingCost}, ${grandTotal}, ${dpAmount}, ${status},
           CURRENT_DATE, ${dueDate}::date, ${paymentNotes}
         )
         RETURNING id, invoice_number, order_id, order_code, customer_name,
                   customer_phone, shipping_address, order_notes, items_snapshot,
                   total_qty, subtotal, discount_amount, shipping_cost, grand_total,
-                  status, issue_date::text AS issue_date, due_date::text AS due_date,
-                  payment_notes, created_at, updated_at
+                  dp_amount, status, issue_date::text AS issue_date,
+                  due_date::text AS due_date, payment_notes, created_at, updated_at
       `) as Array<Record<string, unknown>>
       invoiceRecord = insertedRows[0]
     }

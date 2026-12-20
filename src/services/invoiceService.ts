@@ -72,6 +72,7 @@ export const invoiceService = {
         discount_amount,
         shipping_cost,
       )
+      const dp_amount = Math.min(grand_total, Math.max(0, Math.round(input.dp_amount || 0)))
 
       const updatedInvoice: Invoice = {
         ...current,
@@ -79,6 +80,7 @@ export const invoiceService = {
         discount_amount,
         shipping_cost,
         grand_total,
+        dp_amount,
         status: input.status,
         payment_notes: input.payment_notes?.trim() || undefined,
         updated_at: nowIso,
@@ -119,6 +121,7 @@ export const invoiceService = {
       discount_amount,
       shipping_cost,
     )
+    const dp_amount = Math.min(grand_total, Math.max(0, Math.round(input.dp_amount || 0)))
 
     const newInvoice: Invoice = {
       id: generateLocalId('inv'),
@@ -135,6 +138,7 @@ export const invoiceService = {
       discount_amount,
       shipping_cost,
       grand_total,
+      dp_amount,
       status: input.status,
       issue_date: toDateInputValue(),
       due_date: input.due_date,

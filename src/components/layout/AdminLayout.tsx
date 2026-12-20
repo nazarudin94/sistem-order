@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { ExternalLink, FileText, LogOut, Package, ShieldCheck } from 'lucide-react'
+import { ExternalLink, FileText, LogOut, Package, ShieldCheck, Tags } from 'lucide-react'
 import { APP_CONFIG } from '../../config/env'
 import { useAuth } from '../../context/useAuth'
 
@@ -25,7 +25,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     }`
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+    <div className="print-layout-reset min-h-screen flex flex-col bg-slate-100 text-slate-900">
       <header className="no-print sticky top-0 z-30 border-b border-slate-800 bg-slate-900 text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -72,11 +72,15 @@ export function AdminLayout({ children }: AdminLayoutProps) {
               <Package className="h-3.5 w-3.5" />
               Produk Jersey
             </NavLink>
+            <NavLink to="/admin/categories" className={navLinkClass}>
+              <Tags className="h-3.5 w-3.5" />
+              Kategori
+            </NavLink>
           </nav>
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
+      <main className="print-layout-reset flex-1 mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
         {children}
       </main>
     </div>

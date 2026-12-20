@@ -1,6 +1,15 @@
 -- Skema database PostgreSQL (Neon) untuk sistem pemesanan jersey & invoice.
 -- Jalankan file ini di Neon SQL Editor.
 
+CREATE TABLE IF NOT EXISTS categories (
+  id TEXT PRIMARY KEY,
+  name TEXT UNIQUE NOT NULL,
+  slug TEXT UNIQUE NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS products (
   id TEXT PRIMARY KEY,
   sku TEXT UNIQUE NOT NULL,
@@ -85,8 +94,9 @@ CREATE TABLE IF NOT EXISTS invoices (
   discount_amount INTEGER NOT NULL DEFAULT 0 CHECK (discount_amount >= 0),
   shipping_cost INTEGER NOT NULL DEFAULT 0 CHECK (shipping_cost >= 0),
   grand_total INTEGER NOT NULL CHECK (grand_total >= 0),
+  dp_amount INTEGER NOT NULL DEFAULT 0 CHECK (dp_amount >= 0),
   status TEXT NOT NULL DEFAULT 'ISSUED'
-    CHECK (status IN ('DRAFT', 'ISSUED', 'PAID', 'VOID')),
+    CHECK (status IN ('DRAFT', 'ISSUED', 'PARTIAL', 'PAID', 'VOID')),
   issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
   due_date DATE NOT NULL,
   payment_notes TEXT,

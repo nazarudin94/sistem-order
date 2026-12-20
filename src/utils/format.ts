@@ -8,6 +8,24 @@ export function formatRupiah(amount: number): string {
   return currencyFormatter.format(Number.isFinite(amount) ? amount : 0)
 }
 
+const numberInputFormatter = new Intl.NumberFormat('id-ID', {
+  maximumFractionDigits: 0,
+})
+
+/** Format angka untuk input teks nominal (mis. 25000 -> "25.000"; 0 -> "") */
+export function formatNumberInput(value: number): string {
+  if (!Number.isFinite(value) || value <= 0) return ''
+  return numberInputFormatter.format(Math.floor(value))
+}
+
+/** Ambil angka murni dari input teks nominal (mis. "25.000" -> 25000) */
+export function parseNumberInput(raw: string): number {
+  const digitsOnly = raw.replace(/\D/g, '')
+  if (!digitsOnly) return 0
+  const parsed = Number.parseInt(digitsOnly, 10)
+  return Number.isFinite(parsed) ? parsed : 0
+}
+
 export function formatDateId(isoDate: string): string {
   if (!isoDate) return '-'
   const date = new Date(isoDate)

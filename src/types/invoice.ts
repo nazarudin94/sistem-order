@@ -1,6 +1,6 @@
 import type { JerseySize } from './catalog'
 
-export type InvoiceStatus = 'DRAFT' | 'ISSUED' | 'PAID' | 'VOID'
+export type InvoiceStatus = 'DRAFT' | 'ISSUED' | 'PARTIAL' | 'PAID' | 'VOID'
 
 /** Snapshot permanen item & harga saat invoice dibuat/diterbitkan */
 export interface InvoiceItemSnapshot {
@@ -32,6 +32,8 @@ export interface Invoice {
   discount_amount: number
   shipping_cost: number
   grand_total: number
+  /** Nominal DP / pembayaran sebagian yang sudah diterima */
+  dp_amount: number
   status: InvoiceStatus
   issue_date: string
   due_date: string
@@ -45,6 +47,7 @@ export interface SaveInvoiceInput {
   due_date: string
   discount_amount: number
   shipping_cost: number
+  dp_amount: number
   status: InvoiceStatus
   payment_notes?: string
 }

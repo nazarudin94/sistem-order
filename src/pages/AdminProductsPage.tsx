@@ -11,7 +11,9 @@ import {
 } from 'lucide-react'
 import { AdminLayout } from '../components/layout/AdminLayout'
 import { catalogService } from '../services/catalogService'
+import { categoryService } from '../services/categoryService'
 import type {
+  Category,
   JerseySize,
   ProductVariantInput,
   ProductWithVariants,
@@ -44,6 +46,7 @@ function createDefaultForm(): SaveProductInput {
 
 export function AdminProductsPage() {
   const [products, setProducts] = useState<ProductWithVariants[]>([])
+  const [categories, setCategories] = useState<Category[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -60,9 +63,13 @@ export function AdminProductsPage() {
     let active = true
     const fetchProducts = async () => {
       try {
-        const data = await catalogService.listAllProducts()
+        const [productData, categoryData] = await Promise.all([
+          catalogService.listAllProducts(),
+          categoryService.listAllCategories().catch(() => [] as Category[]),
+        ])
         if (!active) return
-        setProducts(data)
+        setProducts(productData)
+        setCategories(categoryData)
       } catch (err) {
         if (!active) return
         setError(err instanceof Error ? err.message : 'Gagal memuat daftar produk.')
@@ -327,14 +334,33 @@ export function AdminProductsPage() {
               <label className="mb-1 block text-xs font-semibold text-slate-700">
                 Kategori <span className="text-rose-500">*</span>
               </label>
-              <input
-                type="text"
-                required
-                value={form.category}
-                onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value }))}
-                placeholder="Futsal & Sepak Bola"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-              />
+              {categories.length > 0 ? (
+                <select
+                  required
+                  value={form.category}
+                  onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                >
+                  {!categories.some((c) => c.name === form.category) && form.category && (
+                    <option value={form.category}>{form.category}</option>
+                  )}
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.name}>
+                      {cat.name}
+                      {cat.is_active ? '' : ' (Nonaktif)'}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="text"
+                  required
+                  value={form.category}
+                  onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value }))}
+                  placeholder="Futsal & Sepak Bola"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                />
+              )}
             </div>
 
             <div>

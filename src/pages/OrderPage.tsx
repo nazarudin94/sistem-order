@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { AlertCircle, Plus, Shirt, Sparkles } from 'lucide-react'
 import { PublicLayout } from '../components/layout/PublicLayout'
 import { CustomerForm } from '../components/order/CustomerForm'
+import { InvoiceTrackerCard } from '../components/order/InvoiceTrackerCard'
 import { OrderConfirmation } from '../components/order/OrderConfirmation'
 import { OrderItemCard } from '../components/order/OrderItemCard'
 import { OrderSummaryCard } from '../components/order/OrderSummaryCard'
@@ -251,6 +252,9 @@ export function OrderPage() {
             )}
           </div>
         </section>
+
+        {/* Fitur lacak pesanan / invoice tanpa login */}
+        <InvoiceTrackerCard />
 
         {isLoadingCatalog && (
           <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">

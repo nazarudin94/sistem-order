@@ -1,5 +1,22 @@
 export type JerseySize = 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL' | '3XL'
 
+export interface Category {
+  id: string
+  name: string
+  slug: string
+  description: string
+  is_active: boolean
+  product_count?: number
+  created_at: string
+}
+
+export interface SaveCategoryInput {
+  name: string
+  slug?: string
+  description: string
+  is_active: boolean
+}
+
 export interface Product {
   id: string
   sku: string

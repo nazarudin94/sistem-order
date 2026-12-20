@@ -1,6 +1,14 @@
 -- Data awal katalog jersey untuk Neon PostgreSQL (idempoten).
 -- Jalankan setelah db/schema.sql di Neon SQL Editor.
 
+INSERT INTO categories (id, name, slug, description, is_active)
+VALUES
+  ('cat_futsal_sepakbola', 'Futsal & Sepak Bola', 'futsal-sepak-bola', 'Jersey tim futsal dan sepak bola bahan dry-fit ringan.', TRUE),
+  ('cat_sepakbola', 'Sepak Bola', 'sepak-bola', 'Jersey sepak bola klasik dan modern untuk kompetisi.', TRUE),
+  ('cat_basket', 'Basket', 'basket', 'Singlet dan setelan jersey basket breathable.', TRUE),
+  ('cat_lari_komunitas', 'Lari & Komunitas', 'lari-komunitas', 'Jersey lari ultralite untuk fun run dan komunitas.', TRUE)
+ON CONFLICT (id) DO NOTHING;
+
 INSERT INTO products (id, sku, name, category, description, material, base_price, is_active, accent_color, badge)
 VALUES
   (

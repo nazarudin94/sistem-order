@@ -14,6 +14,7 @@ interface InvoiceFormState {
   due_date: string
   discount_amount: number
   shipping_cost: number
+  dp_amount: number
   status: InvoiceStatus
   payment_notes: string
 }
@@ -24,6 +25,7 @@ function buildInitialForm(order: Order, existingInvoice: Invoice | null): Invoic
       due_date: existingInvoice.due_date,
       discount_amount: existingInvoice.discount_amount,
       shipping_cost: existingInvoice.shipping_cost,
+      dp_amount: existingInvoice.dp_amount ?? 0,
       status: existingInvoice.status,
       payment_notes: existingInvoice.payment_notes ?? '',
     }
@@ -32,6 +34,7 @@ function buildInitialForm(order: Order, existingInvoice: Invoice | null): Invoic
     due_date: addDaysToDateInput(7),
     discount_amount: order.estimated_discount,
     shipping_cost: order.estimated_shipping,
+    dp_amount: 0,
     status: 'ISSUED',
     payment_notes: 'DP minimal 50% untuk memulai proses produksi (estimasi 7-10 hari kerja).',
   }
@@ -50,6 +53,7 @@ export function AdminInvoicesPage() {
     due_date: addDaysToDateInput(7),
     discount_amount: 0,
     shipping_cost: 0,
+    dp_amount: 0,
     status: 'ISSUED',
     payment_notes: '',
   })
@@ -156,6 +160,7 @@ export function AdminInvoicesPage() {
           due_date: form.due_date,
           discount_amount: form.discount_amount,
           shipping_cost: form.shipping_cost,
+          dp_amount: form.dp_amount,
           status: form.status,
           payment_notes: form.payment_notes,
         },
@@ -186,7 +191,17 @@ export function AdminInvoicesPage() {
   }
 
   const handlePrint = () => {
+    if (!selectedOrder) {
+      window.print()
+      return
+    }
+    const previousTitle = document.title
+    const docNum = existingInvoice?.invoice_number ?? nextInvoiceNumber
+    document.title = `${docNum} - ${selectedOrder.customer_name}`
     window.print()
+    window.setTimeout(() => {
+      document.title = previousTitle
+    }, 300)
   }
 
   return (
@@ -235,7 +250,7 @@ export function AdminInvoicesPage() {
           Memuat daftar pesanan dan invoice...
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+        <div className="print-layout-reset grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
           {/* Kolom kiri: daftar pesanan masuk */}
           <div className="no-print lg:col-span-4">
             <OrderListPanel
@@ -250,7 +265,7 @@ export function AdminInvoicesPage() {
           </div>
 
           {/* Kolom kanan: form pengaturan & preview cetak invoice */}
-          <div className="space-y-5 lg:col-span-8">
+          <div className="print-layout-reset space-y-5 lg:col-span-8">
             {!selectedOrder ? (
               <div className="no-print rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
                 Pilih salah satu pesanan masuk di sebelah kiri untuk membuat atau mencetak
@@ -260,6 +275,7 @@ export function AdminInvoicesPage() {
               <>
                 <div className="no-print">
                   <InvoiceFormPanel
+                    key={selectedOrder.id}
                     order={selectedOrder}
                     existingInvoice={existingInvoice}
                     nextInvoiceNumber={nextInvoiceNumber}
@@ -283,6 +299,7 @@ export function AdminInvoicesPage() {
                     dueDate={form.due_date}
                     discountAmount={form.discount_amount}
                     shippingCost={form.shipping_cost}
+                    dpAmount={form.dp_amount}
                     status={form.status}
                     paymentNotes={form.payment_notes}
                   />

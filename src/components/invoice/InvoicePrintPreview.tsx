@@ -12,6 +12,7 @@ interface InvoicePrintPreviewProps {
   dueDate: string
   discountAmount: number
   shippingCost: number
+  dpAmount: number
   status: InvoiceStatus
   paymentNotes: string
 }
@@ -19,6 +20,7 @@ interface InvoicePrintPreviewProps {
 const STATUS_STYLE: Record<InvoiceStatus, string> = {
   DRAFT: 'border-slate-300 bg-slate-100 text-slate-700',
   ISSUED: 'border-sky-300 bg-sky-50 text-sky-800',
+  PARTIAL: 'border-amber-300 bg-amber-50 text-amber-800',
   PAID: 'border-emerald-300 bg-emerald-50 text-emerald-800',
   VOID: 'border-rose-300 bg-rose-50 text-rose-700',
 }
@@ -30,6 +32,7 @@ export function InvoicePrintPreview({
   dueDate,
   discountAmount,
   shippingCost,
+  dpAmount,
   status,
   paymentNotes,
 }: InvoicePrintPreviewProps) {
@@ -38,11 +41,12 @@ export function InvoicePrintPreview({
   const totalQty = existingInvoice ? existingInvoice.total_qty : order.total_qty
   const issueDate = existingInvoice?.issue_date ?? toDateInputValue()
   const grandTotal = calculateInvoiceGrandTotal(subtotal, discountAmount, shippingCost)
+  const remainingBalance = status === 'PAID' ? 0 : Math.max(0, grandTotal - dpAmount)
 
   return (
     <article className="print-surface rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
       {/* Header Invoice */}
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-start">
+      <div className="print-avoid-break flex flex-col justify-between gap-4 border-b-2 border-slate-900 pb-5 sm:flex-row sm:items-start print:flex-row print:items-start">
         <div className="flex items-start gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
             <Shirt className="h-6 w-6" />
@@ -56,7 +60,7 @@ export function InvoicePrintPreview({
           </div>
         </div>
 
-        <div className="sm:text-right">
+        <div className="sm:text-right print:text-right">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
             Invoice
           </p>
@@ -72,7 +76,7 @@ export function InvoicePrintPreview({
       </div>
 
       {/* Info tagihan & tanggal */}
-      <div className="mt-6 grid grid-cols-1 gap-5 text-xs sm:grid-cols-2">
+      <div className="print-avoid-break mt-6 grid grid-cols-1 gap-5 text-xs sm:grid-cols-2 print:grid-cols-2">
         <div>
           <p className="font-bold uppercase tracking-wider text-slate-400">Ditagihkan Kepada</p>
           <p className="mt-1.5 text-sm font-bold text-slate-900">
@@ -86,18 +90,18 @@ export function InvoicePrintPreview({
           </p>
         </div>
 
-        <div className="space-y-1.5 sm:text-right">
-          <div className="flex justify-between sm:justify-end sm:gap-6">
+        <div className="space-y-1.5 sm:text-right print:text-right">
+          <div className="flex justify-between sm:justify-end sm:gap-6 print:justify-end print:gap-6">
             <span className="text-slate-500">Ref. Order:</span>
             <span className="font-mono font-bold text-slate-900">
               {existingInvoice?.order_code ?? order.order_code}
             </span>
           </div>
-          <div className="flex justify-between sm:justify-end sm:gap-6">
+          <div className="flex justify-between sm:justify-end sm:gap-6 print:justify-end print:gap-6">
             <span className="text-slate-500">Tanggal Terbit:</span>
             <span className="font-semibold text-slate-900">{formatDateId(issueDate)}</span>
           </div>
-          <div className="flex justify-between sm:justify-end sm:gap-6">
+          <div className="flex justify-between sm:justify-end sm:gap-6 print:justify-end print:gap-6">
             <span className="text-slate-500">Jatuh Tempo:</span>
             <span className="font-bold text-slate-900">{formatDateId(dueDate)}</span>
           </div>
@@ -105,8 +109,8 @@ export function InvoicePrintPreview({
       </div>
 
       {/* Tabel item invoice */}
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full min-w-[480px] border-collapse text-left text-xs">
+      <div className="mt-6 overflow-x-auto print:overflow-visible">
+        <table className="w-full min-w-[480px] border-collapse text-left text-xs print:min-w-0">
           <thead>
             <tr className="border-y border-slate-200 bg-slate-50 text-slate-600">
               <th className="py-2.5 pl-3 pr-2 font-bold">Deskripsi Jersey</th>
@@ -146,7 +150,7 @@ export function InvoicePrintPreview({
       </div>
 
       {/* Ringkasan & info pembayaran */}
-      <div className="mt-6 flex flex-col gap-6 border-t border-slate-200 pt-5 sm:flex-row sm:items-start sm:justify-between">
+      <div className="print-avoid-break mt-6 flex flex-col gap-6 border-t border-slate-200 pt-5 sm:flex-row sm:items-start sm:justify-between print:flex-row print:items-start print:justify-between">
         <div className="max-w-sm space-y-2 text-xs text-slate-600">
           <div className="rounded-xl bg-slate-50 p-3">
             <p className="font-bold text-slate-800">Informasi Transfer Bank</p>
@@ -165,7 +169,7 @@ export function InvoicePrintPreview({
           )}
         </div>
 
-        <div className="w-full space-y-2 text-xs sm:w-64">
+        <div className="w-full space-y-2 text-xs sm:w-64 print:w-64 print:shrink-0">
           <div className="flex justify-between text-slate-600">
             <span>Subtotal ({totalQty} pcs)</span>
             <span className="font-semibold text-slate-900">{formatRupiah(subtotal)}</span>
@@ -186,6 +190,20 @@ export function InvoicePrintPreview({
               {formatRupiah(grandTotal)}
             </span>
           </div>
+          {(status === 'PARTIAL' || dpAmount > 0) && (
+            <>
+              <div className="flex justify-between text-amber-800">
+                <span>Sudah Dibayar (DP)</span>
+                <span className="font-bold">- {formatRupiah(dpAmount)}</span>
+              </div>
+              <div className="flex items-baseline justify-between border-t border-slate-300 pt-2 text-sm">
+                <span className="font-extrabold text-slate-900">Sisa Pelunasan</span>
+                <span className="font-extrabold text-rose-700">
+                  {formatRupiah(remainingBalance)}
+                </span>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
