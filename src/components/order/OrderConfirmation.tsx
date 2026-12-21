@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Check, CheckCircle2, Copy, Printer, RotateCcw } from 'lucide-react'
 import { APP_CONFIG } from '../../config/env'
 import type { Order } from '../../types/order'
-import { formatDateTimeId, formatRupiah } from '../../utils/format'
+import { formatDateTimeId } from '../../utils/format'
 
 interface OrderConfirmationProps {
   order: Order
@@ -118,7 +118,7 @@ export function OrderConfirmation({ order, onCreateNew }: OrderConfirmationProps
                       </span>
                     </p>
                     <p className="text-xs text-slate-500">
-                      {item.qty} pcs × {formatRupiah(item.unit_price)}
+                      Jumlah: <span className="font-semibold text-slate-700">{item.qty} pcs</span>
                     </p>
                     {item.custom_note && (
                       <p className="mt-1 text-xs font-medium text-emerald-700">
@@ -126,36 +126,25 @@ export function OrderConfirmation({ order, onCreateNew }: OrderConfirmationProps
                       </p>
                     )}
                   </div>
-                  <p className="font-bold text-slate-900 sm:text-right">
-                    {formatRupiah(item.subtotal)}
+                  <p className="text-xs font-bold text-emerald-700 sm:text-right">
+                    {item.qty} pcs
                   </p>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Total */}
+          {/* Total jumlah */}
           <div className="space-y-2 rounded-2xl bg-slate-50 p-4 text-sm">
-            <div className="flex justify-between text-slate-600">
-              <span>Subtotal</span>
-              <span className="font-semibold text-slate-900">{formatRupiah(order.subtotal)}</span>
-            </div>
-            {order.estimated_discount > 0 && (
-              <div className="flex justify-between text-emerald-700">
-                <span>Estimasi Diskon Tim</span>
-                <span className="font-semibold">- {formatRupiah(order.estimated_discount)}</span>
-              </div>
-            )}
-            <div className="flex justify-between text-slate-600">
-              <span>Ongkos Kirim</span>
-              <span className="text-xs text-slate-500">Akan dihitung pada invoice admin</span>
-            </div>
-            <div className="flex items-baseline justify-between border-t border-slate-200 pt-2.5">
-              <span className="font-bold text-slate-900">Estimasi Total</span>
+            <div className="flex items-baseline justify-between">
+              <span className="font-bold text-slate-900">Total Jumlah Pesanan</span>
               <span className="text-lg font-extrabold text-emerald-700">
-                {formatRupiah(order.grand_total)}
+                {order.total_qty} pcs
               </span>
             </div>
+            <p className="text-xs text-slate-500">
+              Rincian harga & ongkos kirim akan dikonfirmasi admin melalui invoice resmi.
+            </p>
           </div>
 
           <p className="text-center text-xs text-slate-500">

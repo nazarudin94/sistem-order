@@ -1,6 +1,6 @@
 import { Shirt } from 'lucide-react'
 import { APP_CONFIG } from '../../config/env'
-import type { Invoice, InvoiceStatus } from '../../types/invoice'
+import type { Invoice, InvoiceItemSnapshot, InvoiceStatus } from '../../types/invoice'
 import type { Order } from '../../types/order'
 import { formatDateId, formatRupiah, toDateInputValue } from '../../utils/format'
 import { calculateInvoiceGrandTotal } from '../../utils/pricing'
@@ -8,6 +8,7 @@ import { calculateInvoiceGrandTotal } from '../../utils/pricing'
 interface InvoicePrintPreviewProps {
   order: Order
   existingInvoice: Invoice | null
+  itemsOverride?: InvoiceItemSnapshot[]
   invoiceNumber: string
   dueDate: string
   discountAmount: number
@@ -28,6 +29,7 @@ const STATUS_STYLE: Record<InvoiceStatus, string> = {
 export function InvoicePrintPreview({
   order,
   existingInvoice,
+  itemsOverride,
   invoiceNumber,
   dueDate,
   discountAmount,
@@ -36,9 +38,9 @@ export function InvoicePrintPreview({
   status,
   paymentNotes,
 }: InvoicePrintPreviewProps) {
-  const items = existingInvoice ? existingInvoice.items_snapshot : order.items
-  const subtotal = existingInvoice ? existingInvoice.subtotal : order.subtotal
-  const totalQty = existingInvoice ? existingInvoice.total_qty : order.total_qty
+  const items = itemsOverride ?? (existingInvoice ? existingInvoice.items_snapshot : order.items)
+  const subtotal = items.reduce((sum, item) => sum + item.subtotal, 0)
+  const totalQty = items.reduce((sum, item) => sum + item.qty, 0)
   const issueDate = existingInvoice?.issue_date ?? toDateInputValue()
   const grandTotal = calculateInvoiceGrandTotal(subtotal, discountAmount, shippingCost)
   const remainingBalance = status === 'PAID' ? 0 : Math.max(0, grandTotal - dpAmount)

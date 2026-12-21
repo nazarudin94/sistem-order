@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CheckCircle2, FileText, Printer, Save } from 'lucide-react'
-import type { Invoice, InvoiceStatus } from '../../types/invoice'
+import type { Invoice, InvoiceItemSnapshot, InvoiceStatus } from '../../types/invoice'
 import type { Order } from '../../types/order'
 import { formatNumberInput, formatRupiah, parseNumberInput } from '../../utils/format'
 import { calculateInvoiceGrandTotal } from '../../utils/pricing'
@@ -17,11 +17,13 @@ interface InvoiceFormState {
 interface InvoiceFormPanelProps {
   order: Order
   existingInvoice: Invoice | null
+  editableItems: InvoiceItemSnapshot[]
   nextInvoiceNumber: string
   form: InvoiceFormState
   isSaving: boolean
   saveMessage: string | null
   onChange: (patch: Partial<InvoiceFormState>) => void
+  onItemPriceChange: (itemId: string, unitPrice: number) => void
   onSave: () => void
   onPrint: () => void
 }
@@ -37,15 +39,17 @@ const INVOICE_STATUS_OPTIONS: Array<{ value: InvoiceStatus; label: string }> = [
 export function InvoiceFormPanel({
   order,
   existingInvoice,
+  editableItems,
   nextInvoiceNumber,
   form,
   isSaving,
   saveMessage,
   onChange,
+  onItemPriceChange,
   onSave,
   onPrint,
 }: InvoiceFormPanelProps) {
-  const baseSubtotal = existingInvoice ? existingInvoice.subtotal : order.subtotal
+  const baseSubtotal = editableItems.reduce((sum, item) => sum + item.subtotal, 0)
   const grandTotal = calculateInvoiceGrandTotal(
     baseSubtotal,
     form.discount_amount,
@@ -115,27 +119,68 @@ export function InvoiceFormPanel({
         </div>
       </div>
 
-      {/* Ringkasan item pesanan (read-only snapshot source) */}
-      <div className="mt-4 rounded-xl bg-slate-50 p-3.5 text-xs">
-        <p className="font-bold text-slate-700">
-          {existingInvoice
-            ? 'Snapshot item tersimpan permanen di invoice:'
-            : 'Item yang akan di-snapshot saat invoice disimpan:'}
-        </p>
-        <ul className="mt-2 space-y-1.5 text-slate-600">
-          {(existingInvoice ? existingInvoice.items_snapshot : order.items).map((item) => (
-            <li key={item.id} className="flex items-start justify-between gap-2">
-              <span>
-                <span className="font-semibold text-slate-800">{item.product_name}</span> ({item.size}) ×{' '}
-                {item.qty}
-                {item.custom_note ? ` — ${item.custom_note}` : ''}
-              </span>
-              <span className="shrink-0 font-semibold text-slate-800">
-                {formatRupiah(item.subtotal)}
-              </span>
-            </li>
+      {/* Editor harga satuan per item (khusus untuk konsumen ini) */}
+      <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+          <p className="font-bold text-slate-800">
+            Atur Harga Satuan per Item (Khusus Konsumen Ini)
+          </p>
+          <span className="text-[11px] text-slate-500">
+            Tidak mengubah harga katalog produk
+          </span>
+        </div>
+        <div className="space-y-2.5">
+          {editableItems.map((item) => (
+            <div
+              key={item.id}
+              className="flex flex-col gap-2 rounded-xl bg-white p-3 ring-1 ring-slate-200 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-slate-900">
+                  {item.product_name}{' '}
+                  <span className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">
+                    {item.size}
+                  </span>{' '}
+                  <span className="text-slate-500">× {item.qty} pcs</span>
+                </p>
+                {item.custom_note && (
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Custom: {item.custom_note}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center gap-3 sm:shrink-0">
+                <div className="w-36">
+                  <label
+                    htmlFor={`unit_price_${item.id}`}
+                    className="mb-0.5 block text-[10px] font-semibold text-slate-500"
+                  >
+                    Harga / pcs (Rp)
+                  </label>
+                  <input
+                    id={`unit_price_${item.id}`}
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="0"
+                    value={formatNumberInput(item.unit_price)}
+                    onChange={(e) =>
+                      onItemPriceChange(item.id, parseNumberInput(e.target.value))
+                    }
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                  />
+                </div>
+
+                <div className="min-w-[96px] text-right">
+                  <p className="text-[10px] font-medium text-slate-500">Subtotal</p>
+                  <p className="font-bold text-emerald-700">
+                    {formatRupiah(item.subtotal)}
+                  </p>
+                </div>
+              </div>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
 
       {/* Input form invoice */}

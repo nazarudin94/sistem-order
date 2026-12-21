@@ -10,7 +10,7 @@ import { catalogService } from '../services/catalogService'
 import { orderService } from '../services/orderService'
 import type { ProductWithVariants } from '../types/catalog'
 import type { CustomerFormInput, Order, OrderItemDraft } from '../types/order'
-import { formatRupiah, generateLocalId } from '../utils/format'
+import { generateLocalId } from '../utils/format'
 import { calculateOrderSummary, calculateUnitPrice } from '../utils/pricing'
 
 function createInitialItemDraft(products: ProductWithVariants[]): OrderItemDraft {
@@ -216,14 +216,14 @@ export function OrderPage() {
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-inset ring-emerald-400/30">
                 <Sparkles className="h-3.5 w-3.5" />
-                Estimasi Harga Otomatis & Langsung Konfirmasi
+                Pemesanan Mudah & Konfirmasi Instan
               </span>
               <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
                 Form Pemesanan Jersey Custom
               </h1>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
-                Pilih model, ukuran, dan jumlah jersey tim Anda. Tanpa perlu login atau buat
-                akun—simpan kode pesanan langsung setelah selesai mengisi.
+                Pilih model, ukuran, dan jumlah jersey tim Anda tanpa perlu login. Harga final
+                akan dikonfirmasi oleh admin melalui invoice resmi.
               </p>
             </div>
 
@@ -243,8 +243,8 @@ export function OrderPage() {
                         {product.name}
                       </p>
                     </div>
-                    <p className="mt-0.5 text-xs font-bold text-emerald-300">
-                      {formatRupiah(product.base_price)}
+                    <p className="mt-0.5 text-[10px] font-medium text-emerald-300/90">
+                      {product.category}
                     </p>
                   </div>
                 ))}
@@ -366,10 +366,10 @@ export function OrderPage() {
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
             <div>
               <p className="text-[11px] font-medium text-slate-500">
-                Total ({summary.total_qty} pcs)
+                Total Pesanan
               </p>
               <p className="text-base font-extrabold text-emerald-700">
-                {formatRupiah(summary.grand_total)}
+                {summary.total_qty} pcs
               </p>
             </div>
             <button

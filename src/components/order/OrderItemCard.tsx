@@ -1,8 +1,6 @@
 import { Minus, Plus, Trash2 } from 'lucide-react'
 import type { ProductWithVariants } from '../../types/catalog'
 import type { OrderItemDraft } from '../../types/order'
-import { formatRupiah } from '../../utils/format'
-import { calculateItemSubtotal, calculateUnitPrice } from '../../utils/pricing'
 
 interface OrderItemCardProps {
   index: number
@@ -25,8 +23,6 @@ export function OrderItemCard({
 }: OrderItemCardProps) {
   const selectedProduct = products.find((p) => p.id === item.product_id) ?? products[0]
   const availableVariants = selectedProduct?.variants.filter((v) => v.is_available) ?? []
-  const unitPrice = calculateUnitPrice(selectedProduct, item.variant_id)
-  const subtotal = calculateItemSubtotal(unitPrice, item.qty)
 
   const handleProductChange = (newProductId: string) => {
     const nextProduct = products.find((p) => p.id === newProductId)
@@ -98,7 +94,7 @@ export function OrderItemCard({
           >
             {products.map((product) => (
               <option key={product.id} value={product.id}>
-                {product.name} — {formatRupiah(product.base_price)}
+                {product.name}
               </option>
             ))}
           </select>
@@ -121,9 +117,6 @@ export function OrderItemCard({
             {availableVariants.map((variant) => (
               <option key={variant.id} value={variant.id}>
                 {variant.size}
-                {variant.price_adjustment > 0
-                  ? ` (+${formatRupiah(variant.price_adjustment)})`
-                  : ''}
               </option>
             ))}
           </select>
@@ -186,12 +179,10 @@ export function OrderItemCard({
           />
         </div>
 
-        <div className="flex items-center justify-between rounded-xl bg-white px-3.5 py-2.5 ring-1 ring-slate-200 sm:min-w-[180px] sm:flex-col sm:items-end sm:justify-center">
-          <span className="text-[11px] font-medium text-slate-500">
-            Subtotal ({formatRupiah(unitPrice)}/pcs)
-          </span>
+        <div className="flex items-center justify-between rounded-xl bg-white px-3.5 py-2.5 ring-1 ring-slate-200 sm:min-w-[160px] sm:flex-col sm:items-end sm:justify-center">
+          <span className="text-[11px] font-medium text-slate-500">Jumlah Item</span>
           <span className="text-sm font-extrabold text-emerald-700 sm:text-base">
-            {formatRupiah(subtotal)}
+            {item.qty} pcs
           </span>
         </div>
       </div>

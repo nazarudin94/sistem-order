@@ -19,6 +19,33 @@ interface SaveInvoiceBody {
   dp_amount?: number
   status?: string
   payment_notes?: string
+  items_override?: Array<{
+    id: string
+    unit_price: number
+  }>
+}
+
+function applyPriceOverrides(
+  items: Array<Record<string, unknown>>,
+  overrides: Map<string, number>,
+) {
+  return items.map((i) => {
+    const id = String(i.id)
+    const qty = Math.max(1, Math.floor(Number(i.qty) || 1))
+    const baseUnitPrice = Math.max(0, Math.round(Number(i.unit_price) || 0))
+    const unitPrice = overrides.has(id) ? overrides.get(id)! : baseUnitPrice
+    return {
+      id,
+      product_id: i.product_id,
+      variant_id: i.variant_id,
+      product_name: i.product_name,
+      size: i.size,
+      unit_price: unitPrice,
+      qty,
+      subtotal: unitPrice * qty,
+      custom_note: i.custom_note ?? undefined,
+    }
+  })
 }
 
 /** GET /api/invoices — Khusus admin */
@@ -70,6 +97,15 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
   const shippingCost = Math.max(0, Math.round(Number(body.shipping_cost) || 0))
   const rawDpAmount = Math.max(0, Math.round(Number(body.dp_amount) || 0))
   const paymentNotes = body.payment_notes?.trim() || null
+  const overrideMap = new Map<string, number>()
+  if (Array.isArray(body.items_override)) {
+    for (const row of body.items_override) {
+      if (row && typeof row.id === 'string') {
+        const price = Math.max(0, Math.round(Number(row.unit_price) || 0))
+        overrideMap.set(row.id, price)
+      }
+    }
+  }
 
   if (!orderId || !dueDate) {
     return errorResponse('order_id dan due_date wajib diisi.', 400)
@@ -97,15 +133,22 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     let invoiceRecord: Record<string, unknown>
 
     if (existingInvoiceRows.length > 0) {
-      // Update tanpa mengubah snapshot item/harga historis
+      // Update invoice yang sudah ada, termasuk jika admin menyesuaikan harga satuan per item
       const current = existingInvoiceRows[0]
-      const currentSubtotal = Number(current.subtotal)
+      const currentItems = Array.isArray(current.items_snapshot)
+        ? (current.items_snapshot as Array<Record<string, unknown>>)
+        : []
+      const updatedSnapshot = applyPriceOverrides(currentItems, overrideMap)
+      const currentSubtotal = updatedSnapshot.reduce((sum, item) => sum + item.subtotal, 0)
       const grandTotal = Math.max(0, currentSubtotal - discountAmount + shippingCost)
       const dpAmount = Math.min(grandTotal, rawDpAmount)
+      const snapshotJson = JSON.stringify(updatedSnapshot)
 
       const updatedRows = (await sql`
         UPDATE invoices
         SET
+          items_snapshot = ${snapshotJson}::jsonb,
+          subtotal = ${currentSubtotal},
           due_date = ${dueDate}::date,
           discount_amount = ${discountAmount},
           shipping_cost = ${shippingCost},
@@ -123,7 +166,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
       `) as Array<Record<string, unknown>>
       invoiceRecord = updatedRows[0]
     } else {
-      // Buat invoice baru dengan snapshot permanen dari order_items saat ini
+      // Buat invoice baru dengan snapshot permanen dari order_items (beserta harga custom admin)
       const items = (await sql`
         SELECT id, product_id, variant_id, product_name, size,
                unit_price, qty, subtotal, custom_note
@@ -143,22 +186,11 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
         existingNums.map((r) => r.invoice_number),
       )
 
-      const subtotal = Number(order.subtotal)
+      const preparedSnapshot = applyPriceOverrides(items, overrideMap)
+      const subtotal = preparedSnapshot.reduce((sum, item) => sum + item.subtotal, 0)
       const grandTotal = Math.max(0, subtotal - discountAmount + shippingCost)
       const dpAmount = Math.min(grandTotal, rawDpAmount)
-      const snapshotJson = JSON.stringify(
-        items.map((i) => ({
-          id: i.id,
-          product_id: i.product_id,
-          variant_id: i.variant_id,
-          product_name: i.product_name,
-          size: i.size,
-          unit_price: i.unit_price,
-          qty: i.qty,
-          subtotal: i.subtotal,
-          custom_note: i.custom_note ?? undefined,
-        })),
-      )
+      const snapshotJson = JSON.stringify(preparedSnapshot)
 
       const insertedRows = (await sql`
         INSERT INTO invoices (

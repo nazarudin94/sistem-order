@@ -178,30 +178,41 @@ export function InvoiceTrackerCard() {
             </div>
 
             <div className="rounded-xl bg-white px-4 py-2.5 ring-1 ring-emerald-200/80 sm:text-right">
-              <p className="text-[11px] font-medium text-slate-500">
-                {result.invoice ? 'Total Tagihan Invoice' : 'Estimasi Total Pesanan'}
-              </p>
-              <p className="text-lg font-extrabold text-emerald-700">
-                {formatRupiah(
-                  result.invoice ? result.invoice.grand_total : (result.order?.grand_total ?? 0),
-                )}
-              </p>
-              {result.invoice &&
-                (result.invoice.status === 'PARTIAL' || result.invoice.dp_amount > 0) && (
-                  <div className="mt-1 space-y-0.5 border-t border-slate-100 pt-1 text-[11px]">
-                    <p className="text-amber-700 font-semibold">
-                      DP Masuk: {formatRupiah(result.invoice.dp_amount)}
-                    </p>
-                    <p className="text-rose-700 font-bold">
-                      Sisa:{' '}
-                      {formatRupiah(
-                        result.invoice.status === 'PAID'
-                          ? 0
-                          : Math.max(0, result.invoice.grand_total - result.invoice.dp_amount),
-                      )}
-                    </p>
-                  </div>
-                )}
+              {result.invoice ? (
+                <>
+                  <p className="text-[11px] font-medium text-slate-500">
+                    Total Tagihan Invoice
+                  </p>
+                  <p className="text-lg font-extrabold text-emerald-700">
+                    {formatRupiah(result.invoice.grand_total)}
+                  </p>
+                  {(result.invoice.status === 'PARTIAL' || result.invoice.dp_amount > 0) && (
+                    <div className="mt-1 space-y-0.5 border-t border-slate-100 pt-1 text-[11px]">
+                      <p className="text-amber-700 font-semibold">
+                        DP Masuk: {formatRupiah(result.invoice.dp_amount)}
+                      </p>
+                      <p className="text-rose-700 font-bold">
+                        Sisa:{' '}
+                        {formatRupiah(
+                          result.invoice.status === 'PAID'
+                            ? 0
+                            : Math.max(0, result.invoice.grand_total - result.invoice.dp_amount),
+                        )}
+                      </p>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p className="text-[11px] font-medium text-slate-500">Total Jumlah</p>
+                  <p className="text-lg font-extrabold text-emerald-700">
+                    {result.order?.total_qty ?? 0} pcs
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-slate-500">
+                    Menunggu invoice dari admin
+                  </p>
+                </>
+              )}
             </div>
           </div>
 
@@ -249,9 +260,15 @@ export function InvoiceTrackerCard() {
                       <p className="text-[11px] text-slate-500">Custom: {item.custom_note}</p>
                     )}
                   </div>
-                  <span className="shrink-0 font-bold text-slate-900">
-                    {formatRupiah(item.subtotal)}
-                  </span>
+                  {result.invoice ? (
+                    <span className="shrink-0 font-bold text-slate-900">
+                      {formatRupiah(item.subtotal)}
+                    </span>
+                  ) : (
+                    <span className="shrink-0 font-semibold text-slate-600">
+                      {item.qty} pcs
+                    </span>
+                  )}
                 </div>
               ),
             )}

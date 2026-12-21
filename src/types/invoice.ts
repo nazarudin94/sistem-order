@@ -50,4 +50,9 @@ export interface SaveInvoiceInput {
   dp_amount: number
   status: InvoiceStatus
   payment_notes?: string
+  /** Harga satuan custom per item yang ditentukan admin khusus untuk konsumen ini */
+  items_override?: Array<{
+    id: string
+    unit_price: number
+  }>
 }

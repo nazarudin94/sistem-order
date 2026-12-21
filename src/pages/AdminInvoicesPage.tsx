@@ -6,7 +6,7 @@ import { InvoicePrintPreview } from '../components/invoice/InvoicePrintPreview'
 import { OrderListPanel } from '../components/invoice/OrderListPanel'
 import { invoiceService } from '../services/invoiceService'
 import { orderService } from '../services/orderService'
-import type { Invoice, InvoiceStatus } from '../types/invoice'
+import type { Invoice, InvoiceItemSnapshot, InvoiceStatus } from '../types/invoice'
 import type { Order, OrderStatus } from '../types/order'
 import { addDaysToDateInput } from '../utils/format'
 
@@ -40,12 +40,30 @@ function buildInitialForm(order: Order, existingInvoice: Invoice | null): Invoic
   }
 }
 
+function buildEditableItems(order: Order, existingInvoice: Invoice | null): InvoiceItemSnapshot[] {
+  if (existingInvoice) {
+    return existingInvoice.items_snapshot.map((item) => ({ ...item }))
+  }
+  return order.items.map((item) => ({
+    id: item.id,
+    product_id: item.product_id,
+    variant_id: item.variant_id,
+    product_name: item.product_name,
+    size: item.size,
+    unit_price: item.unit_price,
+    qty: item.qty,
+    subtotal: item.subtotal,
+    custom_note: item.custom_note,
+  }))
+}
+
 export function AdminInvoicesPage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [invoices, setInvoices] = useState<Invoice[]>([])
   const [nextInvoiceNumber, setNextInvoiceNumber] = useState('INV-YYYYMM-0001')
 
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
+  const [editableItems, setEditableItems] = useState<InvoiceItemSnapshot[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<OrderStatus | 'ALL'>('ALL')
 
@@ -82,6 +100,7 @@ export function AdminInvoicesPage() {
           const initialOrder = loadedOrders[0]
           setSelectedOrderId(initialOrder.id)
           const inv = loadedInvoices.find((i) => i.order_id === initialOrder.id) ?? null
+          setEditableItems(buildEditableItems(initialOrder, inv))
           setForm(buildInitialForm(initialOrder, inv))
         }
       } catch (err) {
@@ -138,7 +157,23 @@ export function AdminInvoicesPage() {
     setSelectedOrderId(orderId)
     setSaveMessage(null)
     const inv = invoices.find((i) => i.order_id === orderId) ?? null
+    setEditableItems(buildEditableItems(nextOrder, inv))
     setForm(buildInitialForm(nextOrder, inv))
+  }
+
+  const handleItemPriceChange = (itemId: string, unitPrice: number) => {
+    setEditableItems((prev) =>
+      prev.map((item) => {
+        if (item.id !== itemId) return item
+        const safePrice = Math.max(0, Math.round(unitPrice || 0))
+        return {
+          ...item,
+          unit_price: safePrice,
+          subtotal: safePrice * item.qty,
+        }
+      }),
+    )
+    setSaveMessage(null)
   }
 
   const handleFormChange = (patch: Partial<InvoiceFormState>) => {
@@ -163,8 +198,14 @@ export function AdminInvoicesPage() {
           dp_amount: form.dp_amount,
           status: form.status,
           payment_notes: form.payment_notes,
+          items_override: editableItems.map((item) => ({
+            id: item.id,
+            unit_price: item.unit_price,
+          })),
         },
       )
+
+      setEditableItems(invoice.items_snapshot.map((item) => ({ ...item })))
 
       setOrders((prev) =>
         prev.map((o) => (o.id === updatedOrder.id ? updatedOrder : o)),
@@ -278,11 +319,13 @@ export function AdminInvoicesPage() {
                     key={selectedOrder.id}
                     order={selectedOrder}
                     existingInvoice={existingInvoice}
+                    editableItems={editableItems}
                     nextInvoiceNumber={nextInvoiceNumber}
                     form={form}
                     isSaving={isSaving}
                     saveMessage={saveMessage}
                     onChange={handleFormChange}
+                    onItemPriceChange={handleItemPriceChange}
                     onSave={handleSaveInvoice}
                     onPrint={handlePrint}
                   />
@@ -295,6 +338,7 @@ export function AdminInvoicesPage() {
                   <InvoicePrintPreview
                     order={selectedOrder}
                     existingInvoice={existingInvoice}
+                    itemsOverride={editableItems}
                     invoiceNumber={existingInvoice?.invoice_number ?? nextInvoiceNumber}
                     dueDate={form.due_date}
                     discountAmount={form.discount_amount}
